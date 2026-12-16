@@ -1,0 +1,34 @@
+# Build & IDE artifacts
+bin/
+obj/
+out/
+publish/
+*.user
+*.suo
+*.cache
+.vs/
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/launch.json
+!.vscode/tasks.json
+
+# AI Models & Weights
+*.gguf
+*.bin
+*.safetensors
+*.onnx
+
+# Local Config & User Persistent Data
+appsettings.Development.json
+appsettings.Local.json
+Data/
+
+# Project Management & Logs (Local working docs)
+PROGRESS_LOG.md
+PROJECT_PLAN.md
+TEST_REPORT.log
+
+# OS Generated
+Thumbs.db
+Desktop.ini
