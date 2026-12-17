@@ -1,12 +1,34 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-
 namespace DECK.Models
 {
-    public class AppEnums
+    public enum ThemeType
     {
-        
+        MidnightLavender,
+        CyberMint,
+        SolarAmber
+    }
+
+    public enum FaceState
+    {
+        Idle,
+        Music,
+        Thinking,
+        Warning,
+        Error,
+        Sleep
+    }
+
+    public enum AiTone
+    {
+        Concise,
+        Friendly,
+        Technical
+    }
+
+    public enum IslandPriorityLevel
+    {
+        Idle = 0,
+        Music = 1,
+        AiStreaming = 2,
+        Alert = 3
     }
 }
