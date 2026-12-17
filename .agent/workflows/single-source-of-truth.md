@@ -1,26 +1,29 @@
 ---
-description: Quy chuẩn Single Source of Truth (SSOT), Coding Standards, Dual-Track Collaboration và Audit Checklist cho dự án D.E.C.K
+description: Quy chuẩn Single Source of Truth (SSOT), Strict Boundary, Dual-Track Collaboration, Đặc tả 5 phần và Audit Checklist cho dự án D.E.C.K
 ---
 
-# QUY CHUẨN SINGLE SOURCE OF TRUTH (SSOT) — D.E.C.K
+# QUY CHUẨN SINGLE SOURCE OF TRUTH (SSOT) & ĐẶC TẢ KỸ THUẬT — D.E.C.K
 
 Tài liệu này là nguồn tham chiếu bắt buộc cho mọi Chặng (Stage) phát triển và mọi lần Review Code của dự án **D.E.C.K** (*Desktop Environment & Companion Kernel*).
 
 ---
 
-## 1. Quy chế Dual-Track Collaboration
-1. **Luồng 1 (UI/UX — AI bàn giao XAML hoàn chỉnh):**
-   - Toàn bộ XAML nằm trong `Resources/Styles/`, `Resources/Themes/`, `Views/`, `Views/Controls/`.
-   - Bắt buộc dùng `{DynamicResource ...}` cho mọi màu sắc, brush, độ mờ, font-family để hỗ trợ **Live Theme Switcher** mà không cần khởi động lại ứng dụng.
-   - Tương thích đa DPI trên Windows 11 (sử dụng đơn vị độc lập thiết bị DIU, `UseLayoutRounding="True"`, `SnapsToDevicePixels="True"`).
-2. **Luồng 2 (Logic C# — AI chỉ bàn giao Đặc tả 4 bước, User tự viết code):**
-   - AI **không** tự ý tạo hoặc ghi đè file `.cs` khi chưa được yêu cầu.
-   - Mỗi thành phần C# được đặc tả theo đúng 4 mục:
-     1. `Class / Interface`
-     2. `Properties`
-     3. `Method Signatures`
-     4. `Workflow & Validation Rules`
-   - User triển khai code C# và chạy `dotnet build` đạt **0 Warning, 0 Error**.
+## 1. Ranh giới làm việc & Quy chế Dual-Track Collaboration
+
+### 1.1. Ranh giới bắt buộc (Strict Boundary)
+- **Tuyệt đối không can thiệp codebase trực tiếp:** AI không tự ý tạo, sửa, ghi đè hay xóa bất kỳ file mã nguồn hoặc file cấu hình nào của dự án (`.cs`, `.xaml`, `.csproj`, `.json`, `.gitignore`...). Mọi đoạn mã XAML và đặc tả kỹ thuật chỉ trình bày trong khung chat để User tự thực hiện.
+- **Ngoại lệ duy nhất được phép ghi file:** Các tài liệu quản lý dự án (`PROJECT_PLAN.md`, `PROGRESS_LOG.md`, `TEST_REPORT.log`) và quy chuẩn trong `.agent/workflows/`.
+
+### 1.2. Phân tách 2 luồng
+1. **Luồng 1 (UI/UX — Cung cấp XAML hoàn chỉnh trong khung chat):**
+   - Áp dụng cho `Resources/Styles/`, `Resources/Themes/`, `Views/`, `Views/Controls/`.
+   - Bắt buộc dùng `{DynamicResource ...}` cho mọi màu sắc, brush, độ mờ để hỗ trợ **Live Theme Switcher** không cần khởi động lại ứng dụng.
+   - Tương thích đa DPI trên Windows 11 (`UseLayoutRounding="True"`, `SnapsToDevicePixels="True"`).
+2. **Luồng 2 (Logic C# — Không viết sẵn code C# hoặc pseudocode dạng lệnh `SET/IF/THEN`):**
+   - Trình bày ngắn gọn, tự nhiên, dễ hiểu bằng tiếng Việt:
+     1. **Mục đích & Thành phần trong Class:** Class/Interface làm nhiệm vụ gì, gồm các hằng số, biến nội bộ, property, sự kiện và chữ ký hàm nào.
+     2. **Luồng xử lý nghiệp vụ từng hàm:** Mô tả rõ thứ tự logic cần làm (kiểm tra điều kiện gì trước, biến đổi dữ liệu ra sao, phần nào cần gom hàm con để tránh lặp, phần nào chạy nền hay trên UI Thread, cập nhật trạng thái gì ở cuối).
+     3. **Lưu ý & Bẫy kỹ thuật:** Chỉ ra các điểm dễ vấp (xung đột WPF/WinForms, thread-safety, hàm bị ẩn gợi ý trên IDE, vòng đời tài nguyên).
 
 ---
 
@@ -34,12 +37,12 @@ Tài liệu này là nguồn tham chiếu bắt buộc cho mọi Chặng (Stage)
   - Dùng chung từ 2 file trở lên: gom duy nhất về `Constants/AppConstants.cs`.
 
 ### 2.2. Nguyên tắc "1 Biến gốc – 1 Hàm gốc – 1 Class/Interface gốc"
-- Luôn kiểm tra `Constants/AppConstants.cs`, `DisposableServiceBase`, và các helper dùng chung (`Clamp`, format tốc độ/dung lượng, hash...) trước khi viết mới.
-- Cấm copy-paste logic giữa các service hoặc view.
+- Luôn kiểm tra `Constants/AppConstants.cs`, `DisposableServiceBase`, và các helper dùng chung trước khi viết mới.
+- Cấm copy-paste logic giữa các nhánh `if/else`, giữa các service hoặc view (tách thành `local function` hoặc `private/shared method`).
 
 ### 2.3. Interface-First & Vòng đời tài nguyên
 - Mọi service trong `Services/` bắt buộc có cặp `I<Tên>Service.cs` và `<Tên>Service.cs`.
-- Mọi service quản lý timer (`PeriodicTimer`, `DispatcherTimer`), event hệ thống, hoặc tài nguyên OS bắt buộc kế thừa `DisposableServiceBase` và giải phóng đúng cách trong `Dispose(bool disposing)`.
+- Mọi service quản lý timer (`PeriodicTimer`, `DispatcherTimer`), khóa đồng bộ (`SemaphoreSlim`), event hệ thống, hoặc tài nguyên OS bắt buộc kế thừa `DisposableServiceBase` và giải phóng trong `Dispose(bool disposing)`.
 
 ### 2.4. Hiệu năng & Bộ nhớ (NFR)
 - **RAM chạy nền < 50 MB.**
@@ -57,8 +60,8 @@ Tài liệu này là nguồn tham chiếu bắt buộc cho mọi Chặng (Stage)
 
 ## 3. Audit Checklist (Dùng khi Review Code mỗi Chặng)
 1. **Build:** `dotnet build` đạt **0 Warning, 0 Error**.
-2. **SSOT:** Không còn Magic Number / Magic String; hằng số dùng chung nằm ở `Constants/AppConstants.cs`.
-3. **Architecture:** Đủ cặp `I<Tên>Service` / `<Tên>Service`; kế thừa `DisposableServiceBase` nếu có timer/unmanaged/event subscription.
-4. **Async & Performance:** Không `Thread.Sleep`, không `.Result` / `.Wait()` trên UI thread; không cấp phát thừa trong timer loop; timer biết pause/throttle khi ẩn.
+2. **SSOT & DRY:** Không còn Magic Number / Magic String; không lặp code giữa các nhánh xử lý.
+3. **Architecture:** Đủ cặp `I<Tên>Service` / `<Tên>Service`; kế thừa `DisposableServiceBase` nếu giữ tài nguyên cần giải phóng.
+4. **Thread-Safety & Performance:** Đối tượng UI WPF chỉ khởi tạo/cập nhật bên trong `Dispatcher`; không `.Result` / `.Wait()` trên UI thread; không cấp phát thừa trong timer loop; timer biết pause/throttle khi ẩn.
 5. **Security & Lifecycle:** `CommandSecurityGuard` tách bạch `Auto` vs `RequireConfirmation`; `ProtectedProcesses` bất khả xâm phạm; `SessionEnding` dọn Clipboard đúng lúc Shutdown (giữ khi Sleep); `PostDropCleanupDelayMs` hoạt động đúng cho Cargo Bay.
 6. **UI/UX:** 100% màu sắc/brush dùng `{DynamicResource}`; đổi theme không cần restart; DPI scaling sắc nét.

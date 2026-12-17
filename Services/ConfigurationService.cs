@@ -1,4 +1,3 @@
-using System.Dynamic;
 using System.IO;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -8,7 +7,7 @@ using Microsoft.Extensions.Configuration;
 
 namespace DECK.Services
 {
-    public class ConfigurationService : DisposableServiceBase, IConfigurationService
+    public sealed class ConfigurationService : DisposableServiceBase, IConfigurationService
     {
         private const int MinAlertPercent = 10;
         private const int MaxAlertPercent = 99;
@@ -78,13 +77,15 @@ namespace DECK.Services
             {
                 _syncLock.Release();
             }
+
+            SettingsChanged?.Invoke(this, CurrentSettings);
         }
 
         private static void NormalizeSettings(AppSettings settings)
         {
-            Math.Clamp(settings.WindowOpacity, AppConstants.Settings.MinOpacity, AppConstants.Settings.MaxOpacity);
-            Math.Clamp(settings.CpuAlertThresholdPercent, MinAlertPercent, MaxAlertPercent);
-            Math.Clamp(settings.RamAlertThresholdPercent, MinAlertPercent, MaxAlertPercent);
+            settings.WindowOpacity = Math.Clamp(settings.WindowOpacity, AppConstants.Settings.MinOpacity, AppConstants.Settings.MaxOpacity);
+            settings.CpuAlertThresholdPercent = Math.Clamp(settings.CpuAlertThresholdPercent, MinAlertPercent, MaxAlertPercent);
+            settings.RamAlertThresholdPercent = Math.Clamp(settings.RamAlertThresholdPercent, MinAlertPercent, MaxAlertPercent);
 
             if (string.IsNullOrWhiteSpace(settings.OllamaBaseUrl))
                 settings.OllamaBaseUrl = AppConstants.Settings.DefaultOllamaBaseUrl;

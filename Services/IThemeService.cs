@@ -1,12 +1,10 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
+using DECK.Models;
 
 namespace DECK.Services
 {
     public interface IThemeService
     {
-        
+        ThemeType CurrentTheme { get; }
+        void ApplyTheme(ThemeType theme);        
     }
 }
