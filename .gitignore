@@ -1,8 +1,10 @@
-# Build & IDE artifacts
+# Build & Output
 bin/
 obj/
 out/
 publish/
+
+# IDE & User files
 *.user
 *.suo
 *.cache
@@ -19,16 +21,16 @@ publish/
 *.safetensors
 *.onnx
 
-# Local Config & User Persistent Data
+# Local Config, Runtime Data & Internal Docs
 appsettings.Development.json
 appsettings.Local.json
 Data/
-
-# Project Management & Logs (Local working docs)
+SPECS/
+.agent/
 PROGRESS_LOG.md
 PROJECT_PLAN.md
 TEST_REPORT.log
 
-# OS Generated
+# OS Files
 Thumbs.db
 Desktop.ini
