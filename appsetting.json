@@ -1,0 +1,32 @@
+{
+    "DeckSettings": {
+        "UserName": "Commander",
+        "AiTone": "Concise, technical, helpful",
+        "Ollama": {
+            "BaseUrl": "http://localhost:11434",
+            "ModelName": ""
+        },
+        "Appearence": {
+            "CurrentTheme": "MidnightLavender",
+            "WindowOpacity": 0.90,
+            "EnableMechnicalSounds": true
+        },
+        "System": {
+            "Hotkey": "Alt+Space",
+            "AutoStartWithWindows": false,
+            "CpuAlertThresholdPercent": 90,
+            "RamAlertThresholdPercent": 85,
+            "SustainedAlertSeconds": 10,
+            "AlertExemptApps": [
+                "devenv",
+                "rider64"
+            ]
+        },
+        "Clipboard": {
+            "MaxItems": 30
+        },
+        "CargoBay": {
+            "TempZipDirectory": "Date/CargoTemp"
+        }
+    }
+}
