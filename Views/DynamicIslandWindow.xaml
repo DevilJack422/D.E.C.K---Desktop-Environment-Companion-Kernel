@@ -16,13 +16,13 @@
     <Grid>
         <!-- System Tray Icon (H.NotifyIcon.Wpf) -->
         <tb:TaskbarIcon x:Name="TrayIcon"
-                        ToolTipText="D.E.C.K">
+                        ToolTipText="DECK">
             <tb:TaskbarIcon.ContextMenu>
                 <ContextMenu>
                     <MenuItem Header="Open Control Deck"
                             Click="OnTrayOpenDeckClick"/>
                     <Separator/>
-                    <MenuItem Header="Exit D.E.C.K"
+                    <MenuItem Header="Exit DECK"
                             Click="OnTrayExitClick"/>
                 </ContextMenu>
             </tb:TaskbarIcon.ContextMenu>
@@ -55,7 +55,7 @@
                             Margin="10,0,8,0">
                     <TextBlock x:Name="IslandPrimaryText"
                                Style="{DynamicResource DotMatrixTextStyle}"
-                               Text="D.E.C.K"/>
+                               Text="DECK"/>
                     <TextBlock x:Name="IslandSecondaryText"
                                Style="{DynamicResource TechLabelStyle}"
                                Text="ALT+SPACE TO OPEN DECK"/>
