@@ -1,0 +1,166 @@
+<Window x:Class="DECK.Views.ControlDeckWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:DECK.Views.Controls"
+        Title="D.E.C.K // Control Deck"
+        Width="920"
+        Height="600"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        Topmost="True"
+        ShowInTaskbar="False"
+        ResizeMode="NoResize"
+        Loaded="OnWindowLoaded"
+        Closing="OnWindowClosing">
+
+    <Border x:Name="DeckShell"
+            Background="{DynamicResource ShellBackgroundBrush}"
+            BorderBrush="{DynamicResource BorderSubtleBrush}"
+            BorderThickness="1"
+            CornerRadius="6"
+            Padding="14">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <!-- Row 0: Draggable Hardware Header -->
+            <Border Grid.Row="0"
+                    Style="{DynamicResource LedPanelBorderStyle}"
+                    Padding="12,8"
+                    Margin="0,0,0,10"
+                    MouseLeftButtonDown="OnHeaderMouseLeftButtonDown">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0"
+                                Orientation="Horizontal"
+                                VerticalAlignment="Center">
+                        <Ellipse Width="8"
+                                 Height="8"
+                                 Fill="{DynamicResource AccentPrimaryBrush}"
+                                 Margin="0,0,8,0"/>
+                        <TextBlock Text="D.E.C.K // CONTROL DECK KERNEL"
+                                   Style="{DynamicResource DotMatrixTextStyle}"/>
+                    </StackPanel>
+
+                    <TextBlock x:Name="ActiveModuleHeaderText"
+                               Grid.Column="1"
+                               Text="MODULE // QUICKLAUNCH"
+                               Style="{DynamicResource TechLabelStyle}"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center"/>
+
+                    <StackPanel Grid.Column="2"
+                                Orientation="Horizontal">
+                        <Button Content="THEME"
+                                Style="{DynamicResource TactileButtonStyle}"
+                                Padding="8,4"
+                                Margin="0,0,6,0"
+                                Click="OnCycleThemeClick"
+                                ToolTip="Cycle Active Theme"/>
+                        <Button Style="{DynamicResource TactileButtonStyle}"
+                                Padding="8,4"
+                                Margin="0,0,6,0"
+                                Click="OnPinToggleClick"
+                                ToolTip="Toggle Always On Top">
+                            <TextBlock x:Name="PinButtonText"
+                                       Text="PIN: ON"
+                                       FontFamily="Consolas"
+                                       FontSize="11"/>
+                        </Button>
+                        <Button Content="X"
+                                Style="{DynamicResource CapsuleButtonStyle}"
+                                Click="OnCloseButtonClick"
+                                ToolTip="Hide Control Deck (Alt+Space)"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Row 1: 8-Module Tactile Switcher Bar -->
+            <UniformGrid Grid.Row="1"
+                         Rows="1"
+                         Columns="8"
+                         Margin="0,0,0,12">
+                <Button Content="01 AI"
+                        Tab="AiCompanion"
+                        Style="{DynamicResource TactileButtonStyle}"
+                        Margin="0,0,4,0"
+                        Click="OnModuleTabClick"/>
+                <Button Content="02 MON"
+                        Tab="SystemMonitor"
+                        Style="{DynamicResource TactileButtonStyle}"
+                        Margin="2,0,4,0"
+                        Click="OnModuleTabClick"/>
+                <Button Content="03 MUS"
+                        Tab="MusicPlayer"
+                        Style="{DynamicResource TactileButtonStyle}"
+                        Margin="2,0,4,0"
+                        Click="OnModuleTabClick"/>
+                <Button Content="04 CLIP"
+                        Tab="Clipboard"
+                        Style="{DynamicResource TactileButtonStyle}"
+                        Margin="2,0,4,0"
+                        Click="OnModuleTabClick"/>
+                <Button Content="05 LAUNCH"
+                        Tab="QuickLaunch"
+                        Style="{DynamicResource TactileButtonStyle}"
+                        Margin="2,0,4,0"
+                        Click="OnModuleTabClick"/>
+                <Button Content="06 CAL"
+                        Tag="Calendar"
+                        Style="{DynamicResource TactileButtonStyle}"
+                        Margin="2,0,4,0"
+                        Click="OnModuleTabClick"/>
+                <Button Content="07 CARGO"
+                        Tab="CargoBay"
+                        Style="{DynamicResource TactileButtonStyle}"
+                        Margin="2,0,4,0"
+                        Click="OnModuleTabClick"/>
+                <Button Content="08 SET"
+                        Tab="Settings"
+                        Style="{DynamicResource TactileButtonStyle}"
+                        Margin="2,0,4,0"
+                        Click="OnModuleTabClick"/>
+            </UniformGrid>
+
+            <!-- Row 2: Active Module Viewport-->
+            <Grid Grid.Row="2">
+                <!-- Module 5: Quick Launch -->
+                <controls:QuickLaunchView x:Name="QuickLaunchModuleView"
+                                          Visibility="Visible"/>
+
+                <!-- Module 8: Settings -->
+                <controls:SettingsView x:Name="SettingsModuleView"
+                                      Visibility="Collapsed"/>
+
+                <!-- Standby Placeholder for Module 1, 2, 3, 4, 6, 7 (Stages 3-7) -->
+                <Border x:Name="StandbyModulePanel"
+                        Style="{DynamicResource LedPanelBorderStyle}"
+                        Visibility="Collapsed">
+                    <StackPanel VerticalAlignment="Center"
+                                HorizontalAlignment="Center">
+                        <TextBlock x:Name="StandbyModuleTitleText"
+                                   Text="MODULE // STANDBY"
+                                   Style="{DynamicResource DotMatrixTextStyle}"
+                                   FontSize="16"
+                                   Foreground="{DynamicResource AccentPrimaryBrush}"
+                                   HorizontalAlignment="Center"
+                                   Margin="0,0,0,6"/>
+                        <TextBlock x:Name="StandbyModuleStageText"
+                                   Text="SCHEDULED FOR UPCOMING STAGE"
+                                   Style="{DynamicResource TechLabelStyle}"
+                                   HorizontalAlignment="Center"/>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Grid>
+    </Border>
+</Window>
