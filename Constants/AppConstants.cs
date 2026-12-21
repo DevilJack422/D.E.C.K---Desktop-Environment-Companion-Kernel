@@ -46,5 +46,50 @@ namespace DECK.Constants
         {
             public const string ToggleDeckName = "DECK_ToggleControlDeck";
         }
+
+        public static class Paths
+        {
+            public const string AppSettingsFileName = "appsettings.json";
+            public const string DataDirectoryName = "Data";
+            public const string QuickLaunchFileName = "quickLaunch.json";
+            public const string DefaultCargoTempDir = "Data/CargoTemp";
+            public const string WindowsRunRegistryPath = @"Software\Microsoft\Windows\CurrentVersion\Run";
+            public const string RegistryAppName = "DECK";
+        }
+
+        public static class SettingsDefaults
+        {
+            public const string SectionName = "DeckSettings";
+            public const string DefaultUserName = "Commander";
+            public const string DefaultAiTone = "Concise, technical, helpful";
+            public const string DefaultOllamaUrl = "http://localhost:11434";
+            public const string DefaultHotkey = "Alt+Space";
+            public const double MinOpacity = 0.50;
+            public const double MaxOpacity = 1.00;
+            public const double DefaultOpacity = 0.90;
+            public const int MinAlertPercent = 50;
+            public const int MaxAlertPercent = 100;
+            public const int DefaultCpuAlertPercent = 90;
+            public const int DefaultRamAlertPercent = 85;
+            public const int MinSustainedSeconds = 3;
+            public const int MaxSustainedSeconds = 120;
+            public const int DefaultSustainedSeconds = 10;
+            public const int MinClipboardItems = 5;
+            public const int MaxClipboardItems = 200;
+            public const int DefaultClipboardItems = 30;
+        }
+
+        public static class DeckWindow
+        {
+            public const double DefaultWidthPx = 920.0;
+            public const double DefaultHeightPx = 600.0;
+            public const double TopOffsetFromIslandPx = 58.0;
+        }
+
+        public static class Ollama
+        {
+            public const string TagsEndpointPath = "/api/tags";
+            public const int TagsTimeoutSeconds = 4;
+        }
     }
 }
