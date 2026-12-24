@@ -36,6 +36,7 @@ namespace DECK.Views.Controls
 
             _selectedTheme = settings.Appearance.CurrentTheme;
             ActiveThemeText.Text = $"ACTIVE: {_selectedTheme.ToString().ToUpperInvariant()}";
+            TactileUiHelper.HighlightButtonByTag(ThemeButtonsPanel, _selectedTheme.ToString());
 
             OpacitySlider.Value = settings.Appearance.WindowOpacity;
             OpacityValueText.Text = $"{(int)Math.Round(settings.Appearance.WindowOpacity * 100)}%";
@@ -62,6 +63,7 @@ namespace DECK.Views.Controls
             {
                 _selectedTheme = parsed;
                 ActiveThemeText.Text = $"ACTIVE: {_selectedTheme.ToString().ToUpperInvariant()}";
+                TactileUiHelper.HighlightButtonByTag(ThemeButtonsPanel, _selectedTheme.ToString());
                 _themeService?.ApplyTheme(_selectedTheme);
             }
         }

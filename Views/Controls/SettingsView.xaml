@@ -68,7 +68,7 @@
                         <TextBlock Text="02 // APPEARANCE &amp; TACTILE" Style="{DynamicResource DotMatrixTextStyle}" Foreground="{DynamicResource AccentPrimaryBrush}" Margin="0,0,0,10" />
 
                         <TextBlock x:Name="ActiveThemeText" Text="ACTIVE: MIDNIGHTLAVENDER" Style="{DynamicResource TechLabelStyle}" Margin="0,0,0,6" />
-                        <WrapPanel Margin="0,0,0,12">
+                        <WrapPanel x:Name="ThemeButtonsPanel" Margin="0,0,0,12">
                             <Button Content="LAVENDER" Tag="MidnightLavender" Style="{DynamicResource TactileButtonStyle}" Margin="0,0,6,4" Click="OnThemeSelectClick" />
                             <Button Content="CYBER MINT" Tag="CyberMint" Style="{DynamicResource TactileButtonStyle}" Margin="0,0,6,4" Click="OnThemeSelectClick" />
                             <Button Content="SOLAR AMBER" Tag="SolarAmber" Style="{DynamicResource TactileButtonStyle}" Margin="0,0,0,4" Click="OnThemeSelectClick" />
@@ -79,6 +79,7 @@
                             <TextBlock x:Name="OpacityValueText" Text="90%" Style="{DynamicResource DotMatrixTextStyle}" HorizontalAlignment="Right" />
                         </Grid>
                         <Slider x:Name="OpacitySlider"
+                                Style="{DynamicResource TactileSliderStyle}"
                                 Minimum="0.50"
                                 Maximum="1.00"
                                 TickFrequency="0.05"

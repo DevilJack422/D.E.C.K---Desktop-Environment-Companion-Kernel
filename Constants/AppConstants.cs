@@ -10,6 +10,8 @@ namespace DECK.Constants
             public const string AccentPrimaryBrushKey = "AccentPrimaryBrush";
             public const string StatusWarningBrushKey = "StatusWarningBrush";
             public const string StatusErrorBrushKey = "StatusErrorBrush";
+            public const string TactileButtonStyleKey = "TactileButtonStyle";
+            public const string TactileButtonActiveStyleKey = "TactileButtonActiveStyle";
             public const int ThemeDictionaryIndex = 0;
         }
 

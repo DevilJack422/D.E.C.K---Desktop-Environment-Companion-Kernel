@@ -53,6 +53,8 @@ namespace DECK.Views
 
         public void SwitchModule(DeckModuleType module)
         {
+            TactileUiHelper.HighlightButtonByTag(ModuleTabsPanel, module.ToString());
+            
             ActiveModule = module;
             ActiveModuleHeaderText.Text = $"MODULE // {module.ToString().ToUpperInvariant()}";
 

@@ -3,18 +3,20 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <Grid>
         <Grid.RowDefinitions>
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="*" />
-            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
         <!-- Row 0: Search & Category Filters -->
-        <Border Grid.Row="0" Style="{DynamicResource SectionCardBorderStyle}" Margin="0,0,0,8">
+        <Border Grid.Row="0"
+                Style="{DynamicResource SectionCardBorderStyle}"
+                Margin="0,0,0,8">
             <Grid>
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
 
                 <TextBox x:Name="SearchBox"
@@ -22,77 +24,139 @@
                          Style="{DynamicResource TactileTextBoxStyle}"
                          Margin="0,0,10,0"
                          TextChanged="OnSearchTextChanged"
-                         ToolTip="Search by display name or path" />
+                         ToolTip="Search by display name or path"/>
 
-                <StackPanel Grid.Column="1" Orientation="Horizontal">
-                    <Button Content="ALL" Tag="All" Style="{DynamicResource TactileButtonStyle}" Margin="0,0,4,0" Click="OnFilterButtonClick" />
-                    <Button Content="APP" Tag="App" Style="{DynamicResource TactileButtonStyle}" Margin="0,0,4,0" Click="OnFilterButtonClick" />
-                    <Button Content="FOLDER" Tag="Folder" Style="{DynamicResource TactileButtonStyle}" Margin="0,0,4,0" Click="OnFilterButtonClick" />
-                    <Button Content="FILE" Tag="File" Style="{DynamicResource TactileButtonStyle}" Click="OnFilterButtonClick" />
+                <StackPanel x:Name="FilterButtonPanel"
+                            Grid.Column="1"
+                            Orientation="Horizontal">
+                    <Button Content="ALL"
+                            Tag="All"
+                            Style="{DynamicResource TactileButtonStyle}"
+                            Margin="0,0,4,0"
+                            Click="OnFilterButtonClick"/>
+                    <Button Content="APP"
+                            Tag="App"
+                            Style="{DynamicResource TactileButtonStyle}"
+                            Margin="0,0,4,0"
+                            Click="OnFilterButtonClick"/>
+                    <Button Content="FOLDER"
+                            Tag="Folder"
+                            Style="{DynamicResource TactileButtonStyle}"
+                            Margin="0,0,4,0"
+                            Click="OnFilterButtonClick"/>
+                    <Button Content="FILE"
+                            Tag="File"
+                            Style="{DynamicResource TactileButtonStyle}"
+                            Click="OnFilterButtonClick"/>
                 </StackPanel>
             </Grid>
         </Border>
 
         <!-- Row 1: Inline CRUD Hardware Editor -->
-        <Border Grid.Row="1" Style="{DynamicResource SectionCardBorderStyle}" Margin="0,0,0,8">
+        <Border Grid.Row="1"
+                Style="{DynamicResource SectionCardBorderStyle}"
+                Margin="0,0,0,8">
             <StackPanel>
                 <Grid Margin="0,0,0,6">
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="180" />
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="180"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
 
-                    <StackPanel Grid.Column="0" Margin="0,0,8,0">
-                        <TextBlock Text="DISPLAY NAME" Style="{DynamicResource TechLabelStyle}" Margin="0,0,0,4" />
-                        <TextBox x:Name="DisplayNameBox" Style="{DynamicResource TactileTextBoxStyle}" />
+                    <StackPanel Grid.Column="0"
+                                Margin="0,0,8,0">
+                        <TextBlock Text="DISPLAY NAME"
+                                   Style="{DynamicResource TechLabelStyle}"
+                                   Margin="0,0,0,4"/>
+                        <TextBox x:Name="DisplayNameBox"
+                                 Style="{DynamicResource TactileTextBoxStyle}"/>
                     </StackPanel>
 
-                    <StackPanel Grid.Column="1" Margin="0,0,8,0">
-                        <TextBlock Text="TARGET PATH (SSOT FOR AI APP LAUNCH)" Style="{DynamicResource TechLabelStyle}" Margin="0,0,0,4" />
-                        <TextBox x:Name="TargetPathBox" Style="{DynamicResource TactileTextBoxStyle}" />
+                    <StackPanel Grid.Column="1"
+                                Margin="0,0,8,0">
+                        <TextBlock Text="TARGET PATH (SSOT FOR AI APP LAUNCH)"
+                                   Style="{DynamicResource TechLabelStyle}"
+                                   Margin="0,0,0,4"/>
+                        <TextBox x:Name="TargetPathBox"
+                                 Style="{DynamicResource TactileTextBoxStyle}"/>
                     </StackPanel>
 
-                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Bottom">
-                        <Button Content="FILE..." Style="{DynamicResource TactileButtonStyle}" Margin="0,0,4,0" Click="OnBrowseFileClick" />
-                        <Button Content="DIR..." Style="{DynamicResource TactileButtonStyle}" Click="OnBrowseFolderClick" />
+                    <StackPanel Grid.Column="2"
+                                Orientation="Horizontal"
+                                VerticalAlignment="Bottom">
+                        <Button Content="FILE..."
+                                Style="{DynamicResource TactileButtonStyle}"
+                                Margin="0,0,4,0"
+                                Click="OnBrowseFileClick"/>
+                        <Button Content="DIR..."
+                                Style="{DynamicResource TactileButtonStyle}"
+                                Click="OnBrowseFolderClick"/>
                     </StackPanel>
                 </Grid>
 
                 <Grid>
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
 
-                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-                        <TextBlock x:Name="EditorTypeText" Text="TYPE: APP" Style="{DynamicResource DotMatrixTextStyle}" VerticalAlignment="Center" Margin="0,0,10,0" />
-                        <Button Content="SET APP" Tag="App" Style="{DynamicResource TactileButtonStyle}" Margin="0,0,4,0" Click="OnEditorTypeButtonClick" />
-                        <Button Content="SET FOLDER" Tag="Folder" Style="{DynamicResource TactileButtonStyle}" Margin="0,0,4,0" Click="OnEditorTypeButtonClick" />
-                        <Button Content="SET FILE" Tag="File" Style="{DynamicResource TactileButtonStyle}" Click="OnEditorTypeButtonClick" />
+                    <StackPanel x:Name="EditorTypeButtonPanel"
+                                Grid.Column="0"
+                                Orientation="Horizontal"
+                                VerticalAlignment="Center">
+                        <TextBlock x:Name="EditorTypeText"
+                                   Text="TYPE: APP"
+                                   Style="{DynamicResource DotMatrixTextStyle}"
+                                   VerticalAlignment="Center"
+                                   Margin="0,0,10,0"/>
+                        <Button Content="SET APP"
+                                Tag="App"
+                                Style="{DynamicResource TactileButtonStyle}"
+                                Margin="0,0,4,0"
+                                Click="OnEditorTypeButtonClick"/>
+                        <Button Content="SET FOLDER"
+                                Tag="Folder"
+                                Style="{DynamicResource TactileButtonStyle}"
+                                Margin="0,0,4,0"
+                                Click="OnEditorTypeButtonClick"/>
+                        <Button Content="SET FILE"
+                                Tag="File"
+                                Style="{DynamicResource TactileButtonStyle}"
+                                Click="OnEditorTypeButtonClick"/>
                     </StackPanel>
 
-                    <StackPanel Grid.Column="2" Orientation="Horizontal">
-                        <Button Content="CLEAR" Style="{DynamicResource TactileButtonStyle}" Margin="0,0,6,0" Click="OnClearFormClick" />
-                        <Button Content="SAVE ENTRY" Style="{DynamicResource TactileButtonStyle}" Click="OnSaveItemClick" />
+                    <StackPanel Grid.Column="2"
+                                Orientation="Horizontal">
+                        <Button Content="CLEAR"
+                                Style="{DynamicResource TactileButtonStyle}"
+                                Margin="0,0,6,0"
+                                Click="OnClearFormClick"/>
+                        <Button Content="SAVE ENTRY"
+                                Style="{DynamicResource TactileButtonStyle}"
+                                Click="OnSaveItemClick"/>
                     </StackPanel>
                 </Grid>
             </StackPanel>
         </Border>
 
         <!-- Row 2: LED Items Matrix List -->
-        <Border Grid.Row="2" Style="{DynamicResource LedPanelBorderStyle}" Padding="8">
+        <Border Grid.Row="2"
+                Style="{DynamicResource LedPanelBorderStyle}"
+                Padding="8">
             <ScrollViewer VerticalScrollBarVisibility="Auto">
                 <ItemsControl x:Name="ItemsListControl">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
-                            <Border Style="{DynamicResource SectionCardBorderStyle}" Padding="10,7" Margin="0,0,0,6">
+                            <Border Style="{DynamicResource SectionCardBorderStyle}"
+                                    Padding="10,7"
+                                    Margin="0,0,0,6">
                                 <Grid>
                                     <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="70" />
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="70"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
 
                                     <Border Grid.Column="0"
@@ -102,18 +166,35 @@
                                             HorizontalAlignment="Left">
                                         <TextBlock Text="{Binding ItemType}"
                                                    Style="{DynamicResource TechLabelStyle}"
-                                                   Foreground="{DynamicResource AccentPrimaryBrush}" />
+                                                   Foreground="{DynamicResource AccentPrimaryBrush}"/>
                                     </Border>
 
-                                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="8,0">
-                                        <TextBlock Text="{Binding DisplayName}" Style="{DynamicResource DotMatrixTextStyle}" />
-                                        <TextBlock Text="{Binding TargetPath}" Style="{DynamicResource TechLabelStyle}" />
+                                    <StackPanel Grid.Column="1"
+                                                VerticalAlignment="Center"
+                                                Margin="8,0">
+                                        <TextBlock Text="{Binding DisplayName}"
+                                                   Style="{DynamicResource DotMatrixTextStyle}"/>
+                                        <TextBlock Text="{Binding TargetPath}"
+                                                   Style="{DynamicResource TechLabelStyle}"/>
                                     </StackPanel>
 
-                                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-                                        <Button Content="LAUNCH" Tag="{Binding}" Style="{DynamicResource TactileButtonStyle}" Margin="0,0,4,0" Click="OnLaunchItemClick" />
-                                        <Button Content="EDIT" Tag="{Binding}" Style="{DynamicResource TactileButtonStyle}" Margin="0,0,4,0" Click="OnEditItemClick" />
-                                        <Button Content="DEL" Tag="{Binding}" Style="{DynamicResource TactileButtonStyle}" Click="OnDeleteItemClick" />
+                                    <StackPanel Grid.Column="2"
+                                                Orientation="Horizontal"
+                                                VerticalAlignment="Center">
+                                        <Button Content="LAUNCH"
+                                                Tag="{Binding}"
+                                                Style="{DynamicResource TactileButtonStyle}"
+                                                Margin="0,0,4,0"
+                                                Click="OnLaunchItemClick"/>
+                                        <Button Content="EDIT"
+                                                Tag="{Binding}"
+                                                Style="{DynamicResource TactileButtonStyle}"
+                                                Margin="0,0,4,0"
+                                                Click="OnEditItemClick"/>
+                                        <Button Content="DEL"
+                                                Tag="{Binding}"
+                                                Style="{DynamicResource TactileButtonStyle}"
+                                                Click="OnDeleteItemClick"/>
                                     </StackPanel>
                                 </Grid>
                             </Border>
@@ -124,15 +205,27 @@
         </Border>
 
         <!-- Row 3: Status Footer -->
-        <Grid Grid.Row="3" Margin="2,8,2,0">
+        <Grid Grid.Row="3"
+              Margin="2,8,2,0">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="Auto" />
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
-            <TextBlock x:Name="FilterStatusText" Grid.Column="0" Text="FILTER: ALL" Style="{DynamicResource TechLabelStyle}" />
-            <TextBlock x:Name="StatusMessageText" Grid.Column="1" Text="READY" Style="{DynamicResource TechLabelStyle}" HorizontalAlignment="Center" Foreground="{DynamicResource AccentPrimaryBrush}" />
-            <TextBlock x:Name="CountText" Grid.Column="2" Text="0 ITEMS" Style="{DynamicResource TechLabelStyle}" />
+            <TextBlock x:Name="FilterStatusText"
+                       Grid.Column="0"
+                       Text="FILTER: ALL"
+                       Style="{DynamicResource TechLabelStyle}"/>
+            <TextBlock x:Name="StatusMessageText"
+                       Grid.Column="1"
+                       Text="READY"
+                       Style="{DynamicResource TechLabelStyle}"
+                       HorizontalAlignment="Center"
+                       Foreground="{DynamicResource AccentPrimaryBrush}"/>
+            <TextBlock x:Name="CountText"
+                       Grid.Column="2"
+                       Text="0 ITEMS"
+                       Style="{DynamicResource TechLabelStyle}"/>
         </Grid>
     </Grid>
 </UserControl>

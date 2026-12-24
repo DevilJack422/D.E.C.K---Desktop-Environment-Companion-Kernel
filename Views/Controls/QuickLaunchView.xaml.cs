@@ -35,6 +35,8 @@ namespace DECK.Views.Controls
             ItemsListControl.ItemsSource = filter;
 
             CountText.Text = $"{filter.Count} ITEMS";
+
+            TactileUiHelper.HighlightButtonByTag(FilterButtonPanel, _activeFilter?.ToString() ?? "ALL");
         }
 
         private void OnSearchTextChanged(object sender, TextChangedEventArgs e)
@@ -181,6 +183,7 @@ namespace DECK.Views.Controls
         private void UpdateEditorTypeVisuals()
         {
             EditorTypeText.Text = $"TYPE: {_editorItemType.ToString().ToUpperInvariant()}";
+            TactileUiHelper.HighlightButtonByTag(EditorTypeButtonPanel, _editorItemType.ToString());
         }
 
         private void ResetEditorForm()
