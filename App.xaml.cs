@@ -1,4 +1,5 @@
-﻿using System.Windows;
+﻿using System.Runtime.CompilerServices;
+using System.Windows;
 using System.Windows.Input;
 using DECK.Constants;
 using DECK.Models;
@@ -20,6 +21,9 @@ public partial class App : Application
     private const string HotkeyTriggerSubtitle = "CONTROL DECK (STAGE 2)";
 
     private IThemeService? _themeService;
+    private ISettingsService? _settingsService;
+    private IQuickLaunchService? _quickLaunchService;
+    private ControlDeckWindow? _controlDeckWindow;
     private DynamicIslandWindow? _islandWindow;
 
     protected override void OnStartup(StartupEventArgs e)
@@ -28,42 +32,105 @@ public partial class App : Application
 
         _themeService = new ThemeService();
 
+        _settingsService = new SettingsService();
+        AppSettings initialSettings = _settingsService.LoadSettings();
+
+        _themeService.ApplyTheme(initialSettings.Appearance.CurrentTheme);
+
+        _quickLaunchService = new QuickLaunchService();
+        _ = _quickLaunchService.LoadAsync();
+
         _islandWindow = new DynamicIslandWindow();
+        _islandWindow.ApplyOpacity(initialSettings.Appearance.WindowOpacity);
+        _islandWindow.ExpandRequested += OnExpandIslandRequest;
         _islandWindow.Show();
 
-        try
-        {
-            HotkeyManager.Current.AddOrReplace(
-                AppConstants.HotKey.ToggleDeckName,
-                new KeyGesture(Key.Space, ModifierKeys.Alt),
-                OnGlobalHotkeyPressed);
-        }
-        catch (HotkeyAlreadyRegisteredException)
-        {
-            _islandWindow.ShowNotification(new IslandNotification(
-                IslandPriority.Alert,
-                PixelExpression.Warning,
-                HotkeyConflictTitle,
-                HotkeyConflictSubtitle
-            ));
-        }
+        _controlDeckWindow = new ControlDeckWindow(_settingsService, _themeService, _quickLaunchService);
+
+        _settingsService.SettingsChanged += OnSettingsChanged;
+
+        RegisterGlobalHotkey(initialSettings.System.Hotkey);
     }
 
     protected override void OnExit(ExitEventArgs e)
     {
         HotkeyManager.Current.Remove(AppConstants.HotKey.ToggleDeckName);
+
+        if (_settingsService is not null)
+            _settingsService.SettingsChanged -= OnSettingsChanged;
+
+        _controlDeckWindow?.ForceClose();
+
+        (_settingsService as IDisposable)?.Dispose();
+        (_quickLaunchService as IDisposable)?.Dispose();
+
         base.OnExit(e);
+    }
+
+    private void ToggleControlDeck()
+    {
+        if (_controlDeckWindow is null) return;
+
+        if (_controlDeckWindow.IsVisible)
+            _controlDeckWindow.Hide();
+        else
+        {
+            _controlDeckWindow.PositionBelowIsland();
+            _controlDeckWindow.Show();
+            _controlDeckWindow.Activate();
+        }
+    }
+
+    private void RegisterGlobalHotkey(string hotkeyText)
+    {
+        ModifierKeys modifiers = ModifierKeys.Alt;
+        Key key = Key.Space;
+
+        if (_settingsService is not null && _settingsService.TryParseHotkey(
+            hotkeyText,
+            out ModifierKeys parsedMod,
+            out Key parseKey))
+        {
+            modifiers = parsedMod;
+            key = parseKey;
+        }
+
+        try
+        {
+            var gesture = new KeyGesture(key, modifiers);
+            HotkeyManager.Current.AddOrReplace(
+                AppConstants.HotKey.ToggleDeckName,
+                gesture,
+                OnGlobalHotkeyPressed);
+        }
+        catch (Exception e) when (e is HotkeyAlreadyRegisteredException or NotSupportedException or ArgumentException)
+        {
+            _islandWindow?.ShowNotification(new IslandNotification(
+                IslandPriority.Alert,
+                PixelExpression.Warning,
+                HotkeyConflictTitle,
+                HotkeyConflictSubtitle));
+        }
     }
 
     private void OnGlobalHotkeyPressed(object? sender, HotkeyEventArgs e)
     {
         e.Handled = true;
-        _islandWindow?.ShowNotification(new IslandNotification(
-            IslandPriority.AiThinking,
-            PixelExpression.Thinking,
-            HotkeyTriggerTitle,
-            HotkeyTriggerSubtitle
-        ));
+        ToggleControlDeck();
+    }
+
+    private void OnExpandIslandRequest(object? sender, EventArgs e)
+    {
+        ToggleControlDeck();
+    }
+
+    private void OnSettingsChanged(object? sender, AppSettings settings)
+    {
+        _themeService?.ApplyTheme(settings.Appearance.CurrentTheme);
+        _islandWindow?.ApplyOpacity(settings.Appearance.WindowOpacity);
+        _controlDeckWindow?.ApplyOpacity(settings.Appearance.WindowOpacity);
+
+        RegisterGlobalHotkey(settings.System.Hotkey);
     }
 }
 

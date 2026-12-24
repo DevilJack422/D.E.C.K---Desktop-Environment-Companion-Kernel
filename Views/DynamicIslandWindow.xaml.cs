@@ -1,6 +1,5 @@
 using System.ComponentModel;
 using System.Windows;
-using System.Windows.Media;
 using System.Windows.Threading;
 using DECK.Constants;
 using DECK.Models;
@@ -76,6 +75,14 @@ namespace DECK.Views
             PixelFace.SetExpression(PixelExpression.Idle);
 
             PositionAtTopCenter();
+        }
+
+        public void ApplyOpacity(double opacity)
+        {
+            IslandShell.Opacity = Math.Clamp(
+                opacity, 
+                AppConstants.SettingsDefaults.MinOpacity,
+                AppConstants.SettingsDefaults.MaxOpacity);
         }
 
         private void OnWindowLoaded(object sender, RoutedEventArgs e)

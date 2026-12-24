@@ -46,7 +46,7 @@ namespace DECK.Services
                 }
 
             }
-            catch (SystemException)
+            catch (Exception)
             {
                 loaded = new AppSettings();
             }
@@ -99,16 +99,14 @@ namespace DECK.Services
 
         public async Task SaveAsync(AppSettings settings)
         {
+            ArgumentNullException.ThrowIfNull(settings);
+            SanitizeSettings(settings);
+            
             Dictionary<string, AppSettings> wrapper = new()
             {
                 [AppConstants.SettingsDefaults.SectionName] = settings
-            };
-            
-            ArgumentNullException.ThrowIfNull(settings);
-
+            };            
             string json = JsonSerializer.Serialize(wrapper, JsonOptions);
-
-            SanitizeSettings(settings);
 
             await _saveLock.WaitAsync();
             try
@@ -135,7 +133,7 @@ namespace DECK.Services
 
             try
             {
-                HttpResponseMessage response = await _httpClient.GetAsync(endpoint, cancellationToken);
+                using HttpResponseMessage response = await _httpClient.GetAsync(endpoint, cancellationToken);
                 if (!response.IsSuccessStatusCode) return Array.Empty<string>();
 
                 await using Stream stream = await response.Content.ReadAsStreamAsync(cancellationToken);
