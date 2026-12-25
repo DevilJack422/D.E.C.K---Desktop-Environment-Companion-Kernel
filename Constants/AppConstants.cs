@@ -93,5 +93,22 @@ namespace DECK.Constants
             public const string TagsEndpointPath = "/api/tags";
             public const int TagsTimeoutSeconds = 4;
         }
+
+        public static class SystemMonitor
+        {
+            public const double BytesPerKb = 1024.0;
+            public const double BytesPerMb = 1024.0 * 1024.0;
+            public const double BytesPerGb = 1024.0 * 1024.0 * 1024.0;
+            public const double WarningLevelPercent = 75.0;
+            public const double NetBarScaleMaxBytesPerSec = 10.0 * 1024.0 * 1024.0;
+            public const int FastPollIntervalMs = 1000;
+            public const int BackgroundPollIntervalMs = 3000;
+            public const int ProcessScanIntervalMs = 3000;
+            public const int StorageRefreshTicks = 10;
+            public const int GpuCounterRefreshTicks = 15;
+            public const int LedSegmentCount = 20;
+            public const int TopProcessCount = 5;
+            public const int AlertCooldownSeconds = 60;
+        }
     }
 }

@@ -1,12 +1,11 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-
 namespace DECK.Services
 {
-    public interface ISystemMonitorService
+    public interface ISystemMonitorService : IDisposable
     {
-        
+        public SystemMetricsSnapshot LatestSnapshot { get; }
+        public event EventHandler<SystemMetricsSnapshot>? MetricsUpdated;
+
+        public void Start();
+        public void SetFastMode(bool enable);
     }
 }
