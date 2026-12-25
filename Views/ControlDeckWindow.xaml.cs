@@ -4,12 +4,14 @@ using System.Windows.Input;
 using DECK.Constants;
 using DECK.Models;
 using DECK.Services;
+using DECK.Views.Controls;
 
 namespace DECK.Views
 {
     public partial class ControlDeckWindow : Window
     {
         private readonly IThemeService _themeService;
+        private readonly ISystemMonitorService _systemMonitorService;
         
         private bool _allowForceClose = false;
 
@@ -123,6 +125,9 @@ namespace DECK.Views
             Topmost = !Topmost;
             PinButtonText.Text = Topmost ? "PIN: ON" : "PIN: OFF";
         }
+
+        private void OnWindowIsVisibleChanged(object sender, DependencyPropertyChangedEventArgs e)
+            => _systemMonitorService.SetFastMode(IsVisible && ActiveModule == DeckModuleType.SystemMonitor);
 
         private void OnCloseButtonClick(object sender, RoutedEventArgs e)
         {
