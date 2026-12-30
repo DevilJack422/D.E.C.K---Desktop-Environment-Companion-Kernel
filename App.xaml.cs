@@ -1,5 +1,4 @@
-﻿using System.Runtime.CompilerServices;
-using System.Windows;
+﻿using System.Windows;
 using System.Windows.Input;
 using DECK.Constants;
 using DECK.Models;
@@ -25,6 +24,8 @@ public partial class App : Application
     private IQuickLaunchService? _quickLaunchService;
     private ControlDeckWindow? _controlDeckWindow;
     private DynamicIslandWindow? _islandWindow;
+    private ISystemMonitorService? _monitorService;
+    private IProcessInspectorService? _inspectorService;
 
     protected override void OnStartup(StartupEventArgs e)
     {
@@ -45,9 +46,16 @@ public partial class App : Application
         _islandWindow.ExpandRequested += OnExpandIslandRequest;
         _islandWindow.Show();
 
-        _controlDeckWindow = new ControlDeckWindow(_settingsService, _themeService, _quickLaunchService);
-
         _settingsService.SettingsChanged += OnSettingsChanged;
+
+        _monitorService = new SystemMonitorService();
+        _monitorService.Start();
+
+        _inspectorService = new ProcessInspectorService(_settingsService, _monitorService);
+        _inspectorService.SustainedOverloadDetected += OnSustainedOverloadDectected;
+        _inspectorService.Start();
+
+        _controlDeckWindow = new ControlDeckWindow(_settingsService, _themeService, _quickLaunchService, _monitorService, _inspectorService);
 
         RegisterGlobalHotkey(initialSettings.System.Hotkey);
     }
@@ -60,6 +68,12 @@ public partial class App : Application
             _settingsService.SettingsChanged -= OnSettingsChanged;
 
         _controlDeckWindow?.ForceClose();
+
+        if (_inspectorService is not null)
+            _inspectorService.SustainedOverloadDetected -= OnSustainedOverloadDectected;
+        _inspectorService?.Dispose();
+
+        _monitorService?.Dispose();
 
         (_settingsService as IDisposable)?.Dispose();
         (_quickLaunchService as IDisposable)?.Dispose();
@@ -131,6 +145,16 @@ public partial class App : Application
         _controlDeckWindow?.ApplyOpacity(settings.Appearance.WindowOpacity);
 
         RegisterGlobalHotkey(settings.System.Hotkey);
+    }
+
+    private void OnSustainedOverloadDectected(object? sender, OverloadAlertInfo alert)
+    {
+        _islandWindow?.ShowNotification(new IslandNotification(
+            IslandPriority.Alert,
+            PixelExpression.Warning,
+            $"{alert.MetricName} OVERLOAD {alert.CurrentPercent:F0}%",
+            $"TOP: {alert.TopCulpritApp} ({alert.CulpritDetail})"
+        ));
     }
 }
 

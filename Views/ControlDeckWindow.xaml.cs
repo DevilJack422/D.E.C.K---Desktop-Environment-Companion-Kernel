@@ -4,7 +4,6 @@ using System.Windows.Input;
 using DECK.Constants;
 using DECK.Models;
 using DECK.Services;
-using DECK.Views.Controls;
 
 namespace DECK.Views
 {
@@ -12,16 +11,17 @@ namespace DECK.Views
     {
         private readonly IThemeService _themeService;
         private readonly ISystemMonitorService _systemMonitorService;
-        
+
         private bool _allowForceClose = false;
 
         public DeckModuleType ActiveModule { get; private set; } = DeckModuleType.QuickLaunch;
 
-        public ControlDeckWindow(ISettingsService settingsService, IThemeService themeService, IQuickLaunchService quickLaunchService)
+        public ControlDeckWindow(ISettingsService settingsService, IThemeService themeService, IQuickLaunchService quickLaunchService, ISystemMonitorService systemMonitorService, IProcessInspectorService inspectorService)
         {
             InitializeComponent();
 
             _themeService = themeService;
+            _systemMonitorService = systemMonitorService;
 
             QuickLaunchModuleView.Initialize(quickLaunchService);
 
@@ -29,6 +29,8 @@ namespace DECK.Views
 
             ApplyOpacity(settingsService.CurrentSettings.Appearance.WindowOpacity);
 
+            SystemMonitorModuleView.Initialize(systemMonitorService, inspectorService, settingsService);
+            
             SwitchModule(DeckModuleType.QuickLaunch);
         }
 
@@ -36,7 +38,7 @@ namespace DECK.Views
         {
             DeckShell.Opacity = Math.Clamp(
                 opacity,
-                AppConstants.SettingsDefaults.MinOpacity, 
+                AppConstants.SettingsDefaults.MinOpacity,
                 AppConstants.SettingsDefaults.MaxOpacity);
         }
 
@@ -56,13 +58,14 @@ namespace DECK.Views
         public void SwitchModule(DeckModuleType module)
         {
             TactileUiHelper.HighlightButtonByTag(ModuleTabsPanel, module.ToString());
-            
+
             ActiveModule = module;
             ActiveModuleHeaderText.Text = $"MODULE // {module.ToString().ToUpperInvariant()}";
 
             QuickLaunchModuleView.Visibility = Visibility.Collapsed;
             SettingsModuleView.Visibility = Visibility.Collapsed;
             StandbyModulePanel.Visibility = Visibility.Collapsed;
+            SystemMonitorModuleView.Visibility = Visibility.Collapsed;
 
             switch (module)
             {
@@ -74,12 +77,18 @@ namespace DECK.Views
                     SettingsModuleView.Visibility = Visibility.Visible;
                     break;
 
+                case DeckModuleType.SystemMonitor:
+                    SystemMonitorModuleView.Visibility = Visibility.Visible;
+                    break;
+
                 default:
                     StandbyModulePanel.Visibility = Visibility.Visible;
                     StandbyModuleTitleText.Text = $"{module.ToString().ToUpperInvariant()} // STANDBY";
                     StandbyModuleStageText.Text = "SCHEDULED FOR UPCOMING STAGE";
                     break;
             }
+
+            _systemMonitorService.SetFastMode(IsVisible && ActiveModule == DeckModuleType.SystemMonitor);
         }
 
         private void OnWindowLoaded(object sender, RoutedEventArgs e)
@@ -92,6 +101,7 @@ namespace DECK.Views
             if (!_allowForceClose)
             {
                 e.Cancel = true;
+                _systemMonitorService.SetFastMode(false);
                 Hide();
             }
         }
@@ -111,6 +121,8 @@ namespace DECK.Views
 
         private void OnCycleThemeClick(object sender, RoutedEventArgs e)
         {
+            if (_themeService is null) return;
+
             ThemeType[] themes = Enum.GetValues<ThemeType>();
 
             int currentIndex = Array.IndexOf(themes, _themeService.CurrentTheme);
@@ -127,10 +139,13 @@ namespace DECK.Views
         }
 
         private void OnWindowIsVisibleChanged(object sender, DependencyPropertyChangedEventArgs e)
-            => _systemMonitorService.SetFastMode(IsVisible && ActiveModule == DeckModuleType.SystemMonitor);
+        {
+            _systemMonitorService.SetFastMode(IsVisible && ActiveModule == DeckModuleType.SystemMonitor);
+        }
 
         private void OnCloseButtonClick(object sender, RoutedEventArgs e)
         {
+            _systemMonitorService.SetFastMode(false);
             Hide();
         }
     }
