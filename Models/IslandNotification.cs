@@ -5,5 +5,6 @@ namespace DECK.Models
         PixelExpression Expression,
         string Title,
         string Subtitle,
-        bool AutoRevertToIdle = true);
+        bool AutoRevertToIdle = true
+    );
 }

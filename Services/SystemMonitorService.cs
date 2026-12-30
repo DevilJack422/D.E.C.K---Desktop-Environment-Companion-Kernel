@@ -1,5 +1,6 @@
 using System.Runtime.InteropServices;
 using DECK.Constants;
+using DECK.Models;
 
 namespace DECK.Services
 {
