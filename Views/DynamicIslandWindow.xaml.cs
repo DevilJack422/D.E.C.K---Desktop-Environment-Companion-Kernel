@@ -55,7 +55,11 @@ namespace DECK.Views
             _revertTimer.Stop();
             if (notification.AutoRevertToIdle)
             {
-                _revertTimer.Interval = TimeSpan.FromMilliseconds(AppConstants.Island.NotifyExpandDurationMs);
+                int durationMs = notification.Priority >= IslandPriority.Alert
+                    ? AppConstants.Island.AlertExpandDurationMs
+                    : AppConstants.Island.NotifyExpandDurationMs;
+
+                _revertTimer.Interval = TimeSpan.FromMilliseconds(durationMs);
                 _revertTimer.Start();
             }
 
@@ -64,6 +68,8 @@ namespace DECK.Views
 
         public void OnRevertTimerTick(object? sender, EventArgs e)
         {
+            if (IslandShell.IsMouseOver) return;
+            
             _revertTimer.Stop();
 
             IslandShell.Width = AppConstants.Island.CompactWidthPx;

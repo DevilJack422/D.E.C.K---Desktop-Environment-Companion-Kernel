@@ -18,10 +18,11 @@ namespace DECK.Constants
         public static class Island
         {
             public const double CompactWidthPx = 260.0;
-            public const double ExpandedWidthPx = 400.0;
+            public const double ExpandedWidthPx = 440.0;
             public const double HeightPx = 40.0;
             public const double TopMarginPx = 8.0;
-            public const int NotifyExpandDurationMs = 2000;
+            public const int NotifyExpandDurationMs = 5000;
+            public const int AlertExpandDurationMs = 7500;
             public const string DefaultIdleTitle = "DECK // STANDBY";
             public const string DefaultIdleSubtitle = "ALT+SPACE TO OPEN DECK";
         }
