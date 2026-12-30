@@ -1,0 +1,360 @@
+<UserControl x:Class="DECK.Views.Controls.MusicPlayerView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             IsVisibleChanged="OnControlIsVisibleChanged">
+    <UserControl.Resources>
+        <!-- Circular 42x42 Play/Pause Hardware Button (25% circular shape language) -->
+        <Style x:Key="CircularPlayButtonStyle"
+               TargetType="Button">
+            <Setter Property="Width"
+                    Value="42"/>
+            <Setter Property="Height"
+                    Value="42"/>
+            <Setter Property="Cursor"
+                    Value="Hand"/>
+            <Setter Property="Background"
+                    Value="{DynamicResource AccentDimBrush}"/>
+            <Setter Property="BorderBrush"
+                    Value="{DynamicResource AccentPrimaryBrush}"/>
+            <Setter Property="Foreground"
+                    Value="{DynamicResource AccentPrimaryBrush}"/>
+            <Setter Property="BorderThickness"
+                    Value="1.5"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="CircleBorder"
+                                CornerRadius="21"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver"
+                                     Value="True">
+                                <Setter TargetName="CircleBorder"
+                                        Property="Background"
+                                        Value="{DynamicResource AccentPrimaryBrush}"/>
+                                <Setter Property="Foreground"
+                                        Value="{DynamicResource LedBackgroundBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed"
+                                     Value="True">
+                                <Setter TargetName="CircleBorder"
+                                        Property="Opacity"
+                                        Value="0.8"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="300"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- Left Column: Vinyl Turntable Deck & Transport Controls -->
+        <Border Grid.Column="0"
+                Style="{DynamicResource SectionCardBorderStyle}"
+                Margin="0,0,8,0">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <!-- Deck Header -->
+                <Grid Grid.Row="0">
+                    <TextBlock Text="TURNTABLE // DECK-03"
+                               Style="{DynamicResource TechLabelStyle}"/>
+                    <TextBlock x:Name="SourceBadgeText"
+                               Text="SMTC // IDLE"
+                               Style="{DynamicResource TechLabelStyle}"
+                               Foreground="{DynamicResource AccentPrimaryBrush}"
+                               HorizontalAlignment="Right"/>
+                </Grid>
+
+                <!-- Recessed Vinyl Platter -->
+                <Border Grid.Row="1"
+                        Style="{DynamicResource LedPanelBorderStyle}"
+                        Width="216"
+                        Height="216"
+                        CornerRadius="108"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        Margin="0,8">
+                    <Grid RenderTransformOrigin="0.5,0.5">
+                        <Grid.RenderTransform>
+                            <RotateTransform x:Name="VinylRotateTransform"
+                                             Angle="0"/>
+                        </Grid.RenderTransform>
+
+                        <!-- Outer Vinyl Record Disc & Concentric Grooves -->
+                        <Ellipse Width="198"
+                                 Height="198"
+                                 Fill="#FF0E1015"
+                                 Stroke="{DynamicResource BorderSubtleBrush}"
+                                 StrokeThickness="1.5"/>
+                        <Ellipse Width="174"
+                                 Height="174"
+                                 Stroke="#FF1D2028"
+                                 StrokeThickness="1"/>
+                        <Ellipse Width="148"
+                                 Height="148"
+                                 Stroke="#FF1D2028"
+                                 StrokeThickness="1"/>
+                        <Ellipse Width="122"
+                                 Height="122"
+                                 Stroke="#FF252934"
+                                 StrokeThickness="1"/>
+
+                        <!-- Subtle Vinyl Groove Marker (makes rotation clearly visible) -->
+                        <Rectangle Width="2"
+                                   Height="190"
+                                   Fill="{DynamicResource AccentDimBrush}"
+                                   Opacity="0.55"
+                                   RenderTransformOrigin="0.5,0.5">
+                            <Rectangle.RenderTransform>
+                                <RotateTransform Angle="35"/>
+                            </Rectangle.RenderTransform>
+                        </Rectangle>
+
+                        <!-- Fallback Center Vinyl Label (when no Album Art) -->
+                        <Border x:Name="DefaultCenterLabel"
+                                Width="88"
+                                Height="88"
+                                CornerRadius="44"
+                                Background="{DynamicResource SurfaceElevatedBrush}"
+                                BorderBrush="{DynamicResource AccentPrimaryBrush}"
+                                BorderThickness="1">
+                            <TextBlock Text="33 RPM"
+                                       Style="{DynamicResource TechLabelStyle}"
+                                       Foreground="{DynamicResource AccentPrimaryBrush}"
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Top"
+                                       Margin="0,16,0,0"/>
+                        </Border>
+
+                        <!-- Dynamic Album Art Center Label -->
+                        <Ellipse x:Name="AlbumArtEllipse"
+                                 Width="88"
+                                 Height="88"
+                                 Stroke="{DynamicResource BorderSubtleBrush}"
+                                 StrokeThickness="1.5"
+                                 Visibility="Collapsed">
+                            <Ellipse.Fill>
+                                <ImageBrush x:Name="AlbumArtImageBrush"
+                                            Stretch="UniformToFill"/>
+                            </Ellipse.Fill>
+                        </Ellipse>
+
+                        <!-- Center Spindle Hole -->
+                        <Ellipse Width="14"
+                                 Height="14"
+                                 Fill="{DynamicResource LedBackgroundBrush}"
+                                 Stroke="{DynamicResource BorderSubtleBrush}"
+                                 StrokeThickness="1.5"/>
+                    </Grid>
+                </Border>
+
+                <!-- Track Title & Artist Readout -->
+                <StackPanel Grid.Row="2"
+                            Margin="0,4,0,10">
+                    <TextBlock x:Name="TrackTitleText"
+                               Text="NO ACTIVE MEDIA"
+                               Style="{DynamicResource DotMatrixTextStyle}"
+                               FontSize="14"
+                               HorizontalAlignment="Center"/>
+                    <TextBlock x:Name="ArtistNameText"
+                               Text="WAITING FOR WINDOWS SMTC..."
+                               Style="{DynamicResource TechLabelStyle}"
+                               HorizontalAlignment="Center"
+                               Margin="0,3,0,0"/>
+                </StackPanel>
+
+                <!-- Interactive Fader Timeline -->
+                <StackPanel Grid.Row="3"
+                            Margin="0,0,0,10">
+                    <Slider x:Name="TimelineSlider"
+                            Style="{DynamicResource TactileSliderStyle}"
+                            Minimum="0"
+                            Maximum="100"
+                            IsMoveToPointEnabled="True"
+                            PreviewMouseLeftButtonDown="OnTimelineDragStarted"
+                            PreviewMouseLeftButtonUp="OnTimelineDragCompleted"/>
+                    <Grid Margin="0,2,0,0">
+                        <TextBlock x:Name="CurrentTimeText"
+                                   Text="00:00"
+                                   Style="{DynamicResource TechLabelStyle}"/>
+                        <TextBlock x:Name="TotalTimeText"
+                                   Text="00:00"
+                                   Style="{DynamicResource TechLabelStyle}"
+                                   HorizontalAlignment="Right"/>
+                    </Grid>
+                </StackPanel>
+
+                <!-- Hardware Transport Buttons -->
+                <StackPanel Grid.Row="4"
+                            Orientation="Horizontal"
+                            HorizontalAlignment="Center">
+                    <Button Content="|◀"
+                            Width="44"
+                            Style="{DynamicResource TactileButtonStyle}"
+                            VerticalAlignment="Center"
+                            Click="OnPrevTrackClick"
+                            ToolTip="Previous Track"/>
+
+                    <Button Style="{StaticResource CircularPlayButtonStyle}"
+                            Margin="16,0"
+                            Click="OnPlayPauseClick"
+                            ToolTip="Play / Pause">
+                        <TextBlock x:Name="PlayPauseButtonText"
+                                   Text="▶"
+                                   FontFamily="Consolas"
+                                   FontSize="14"
+                                   FontWeight="Bold"/>
+                    </Button>
+
+                    <Button Content="▶|"
+                            Width="44"
+                            Style="{DynamicResource TactileButtonStyle}"
+                            VerticalAlignment="Center"
+                            Click="OnNextTrackClick"
+                            ToolTip="Next Track"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Right Column: Synced .LRC LED Teleprompter -->
+        <Border Grid.Column="1"
+                Style="{DynamicResource LedPanelBorderStyle}"
+                Padding="14,12">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <!-- Teleprompter Header -->
+                <Grid Grid.Row="0"
+                      Margin="0,0,0,10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0"
+                               Text="SYNCED LYRICS // .LRC TELEPROMPTER"
+                               Style="{DynamicResource DotMatrixTextStyle}"
+                               Foreground="{DynamicResource AccentPrimaryBrush}"
+                               VerticalAlignment="Center"/>
+                    <TextBlock x:Name="LyricsStatusBadgeText"
+                               Grid.Column="1"
+                               Text="STANDBY"
+                               Style="{DynamicResource TechLabelStyle}"
+                               VerticalAlignment="Center"
+                               Margin="0,0,10,0"/>
+                    <Button Grid.Column="2"
+                            Content="RETRY LRC"
+                            Style="{DynamicResource TactileButtonStyle}"
+                            Padding="8,4"
+                            Click="OnRetryLyricsClick"/>
+                </Grid>
+
+                <!-- Lyrics List & Fallback Overlay -->
+                <Grid Grid.Row="1">
+                    <ListBox x:Name="LyricsListBox"
+                             Background="Transparent"
+                             BorderThickness="0"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                        <ListBox.ItemContainerStyle>
+                            <Style TargetType="ListBoxItem">
+                                <Setter Property="Focusable"
+                                        Value="False"/>
+                                <Setter Property="Background"
+                                        Value="Transparent"/>
+                                <Setter Property="BorderThickness"
+                                        Value="0"/>
+                                <Setter Property="Padding"
+                                        Value="6,7"/>
+                                <Setter Property="HorizontalContentAlignment"
+                                        Value="Stretch"/>
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="ListBoxItem">
+                                            <Border Background="{TemplateBinding Background}"
+                                                    Padding="{TemplateBinding Padding}">
+                                                <ContentPresenter/>
+                                            </Border>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </ListBox.ItemContainerStyle>
+
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Border x:Name="LineContainer"
+                                        CornerRadius="3"
+                                        Padding="8,4">
+                                    <TextBlock x:Name="LineText"
+                                               Text="{Binding Text}"
+                                               FontFamily="Consolas, Courier New, Monospace"
+                                               FontSize="12.5"
+                                               Foreground="{DynamicResource TextSecondaryBrush}"
+                                               Opacity="0.65"
+                                               TextWrapping="Wrap"
+                                               TextAlignment="Center"/>
+                                </Border>
+                                <DataTemplate.Triggers>
+                                    <DataTrigger Binding="{Binding IsActive}"
+                                                 Value="True">
+                                        <Setter TargetName="LineContainer"
+                                                Property="Background"
+                                                Value="{DynamicResource AccentDimBrush}"/>
+                                        <Setter TargetName="LineText"
+                                                Property="Foreground"
+                                                Value="{DynamicResource AccentPrimaryBrush}"/>
+                                        <Setter TargetName="LineText"
+                                                Property="FontSize"
+                                                Value="15"/>
+                                        <Setter TargetName="LineText"
+                                                Property="FontWeight"
+                                                Value="Bold"/>
+                                        <Setter TargetName="LineText"
+                                                Property="Opacity"
+                                                Value="1.0"/>
+                                    </DataTrigger>
+                                </DataTemplate.Triggers>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+
+                    <!-- Fallback / Offline Message Overlay -->
+                    <Border x:Name="LyricsFallbackOverlay"
+                            Background="{DynamicResource LedBackgroundBrush}"
+                            Visibility="Visible">
+                        <TextBlock x:Name="LyricsFallbackText"
+                                    Text="WAITING FOR WINDOWS SMTC..."
+                                    Style="{DynamicResource DotMatrixTextStyle}"
+                                    Foreground="{DynamicResource TextSecondaryBrush}"
+                                    TextWrapping="Wrap"
+                                    TextAlignment="Center"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    Margin="24"/>
+                    </Border>
+                </Grid>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

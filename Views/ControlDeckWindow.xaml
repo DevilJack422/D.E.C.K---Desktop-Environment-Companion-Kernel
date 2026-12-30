@@ -131,6 +131,10 @@
                                 <!-- Module 2: System Monitor -->
                                 <controls:SystemMonitorView x:Name="SystemMonitorModuleView"
                                                             Visibility="Collapsed"/>
+
+                                <!-- Module 3: Music Player -->
+                                <controls:MusicPlayerView x:Name="MusicPlayerModuleView"
+                                                          Visibility="Collapsed"/>
                                 <!--  Module 5: Quick Launch  -->
                                 <controls:QuickLaunchView x:Name="QuickLaunchModuleView"
                                                           Visibility="Visible"/>
