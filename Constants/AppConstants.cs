@@ -111,5 +111,20 @@ namespace DECK.Constants
             public const int TopProcessCount = 5;
             public const int AlertCooldownSeconds = 60;
         }
+
+        public static class Music
+        {
+            public const int FastTimelinePollMs = 250;
+            public const int BackgroundPollMs = 1500;
+            public const int ThumbnailDecodeWidthPx = 180;
+            public const int VinylSpinIntervalMs = 33;
+            public const int LyricsHttpTimeoutSecond = 6;
+            public const double VinylDegreesPerTick = 1.8;
+            public const string LyricsApiBaseUrl = "https://lrclib.net/api/get";
+            public const string LyricsUserAgent = "DECK-Companion/2.0";
+            public const string LyricsNotFoundOrOfflineMessage = "Lyrics not found, please re-connect internet!";
+            public const string NoMediaTitle = "NO ACTIVE MEDIA";
+            public const string NoMediaArtist = "WAITING FOR WINDOWS SMTC...";
+        }
     }
 }
