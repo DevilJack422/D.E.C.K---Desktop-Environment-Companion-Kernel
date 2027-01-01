@@ -29,8 +29,8 @@
   <Target Name="RemoveDuplicateNetCoreWindowsBase" AfterTargets="ResolveTargetingPackAssets">
     <ItemGroup>
       <Reference Remove="@(Reference)"
-                 Condition="'%(AssemblyName)' == 'WindowsBase' and '%(FrameworkReferenceName)' == 'Microsoft.NETCore.App'" />
+                 Condition="'%(Reference.AssemblyName)' == 'WindowsBase' and '%(Reference.FrameworkReferenceName)' == 'Microsoft.NETCore.App'" />
     </ItemGroup>
-  </Target>
+</Target>
 
 </Project>
