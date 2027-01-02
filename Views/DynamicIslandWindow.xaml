@@ -20,17 +20,17 @@
             <tb:TaskbarIcon.ContextMenu>
                 <ContextMenu>
                     <MenuItem Header="Open Control Deck"
-                            Click="OnTrayOpenDeckClick"/>
+                              Click="OnTrayOpenDeckClick"/>
                     <Separator/>
                     <MenuItem Header="Exit DECK"
-                            Click="OnTrayExitClick"/>
+                              Click="OnTrayExitClick"/>
                 </ContextMenu>
             </tb:TaskbarIcon.ContextMenu>
         </tb:TaskbarIcon>
 
         <!-- Dynamic Island Capsule Shell -->
         <Border x:Name="IslandShell"
-                Width="260"
+                Width="300"
                 Height="40"
                 CornerRadius="20"
                 Background="{DynamicResource ShellBackgroundBrush}"
@@ -49,16 +49,87 @@
                                            Grid.Column="0"
                                            VerticalAlignment="Center"/>
 
-                <!-- Center Compartment: Priority Info -->
+                <!-- Center Compartment: Marquee Title + Subtitle & Live 5-Bar LED Equalizer -->
                 <StackPanel Grid.Column="1"
                             VerticalAlignment="Center"
                             Margin="10,0,8,0">
-                    <TextBlock x:Name="IslandPrimaryText"
-                               Style="{DynamicResource DotMatrixTextStyle}"
-                               Text="DECK"/>
-                    <TextBlock x:Name="IslandSecondaryText"
-                               Style="{DynamicResource TechLabelStyle}"
-                               Text="ALT+SPACE TO OPEN DECK"/>
+                    <!-- Viewport cut overflow text to run Marquee smoothly -->
+                    <Grid x:Name="PrimaryTextViewport"
+                          Height="16"
+                          ClipToBounds="True">
+                        <Canvas Height="16">
+                            <TextBlock x:Name="IslandPrimaryText"
+                                       Style="{DynamicResource DotMatrixTextStyle}"
+                                       TextTrimming="None"
+                                       Text="STANDBY">
+                                <TextBlock.RenderTransform>
+                                    <TranslateTransform x:Name="PrimaryTextTranslate"
+                                                        X="0"/>
+                                </TextBlock.RenderTransform>
+                            </TextBlock>
+                        </Canvas>
+                    </Grid>
+
+                    <Grid Margin="0,1,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <TextBlock x:Name="IslandSecondaryText"
+                                   Grid.Column="0"
+                                   Style="{DynamicResource TechLabelStyle}"
+                                   Text="ALT+SPACE TO OPEN DECK"/>
+
+                        <!-- 5-Bar Dynamic LED Audio Waveform -->
+                        <StackPanel x:Name="AudioVisualizerPanel"
+                                    Grid.Column="1"
+                                    Orientation="Horizontal"
+                                    VerticalAlignment="Center"
+                                    Height="11"
+                                    Margin="8,0,2,0"
+                                    Visibility="Collapsed">
+                            <Rectangle x:Name="EqBar1"
+                                       Width="2.5"
+                                       Height="4"
+                                       RadiusX="1"
+                                       RadiusY="1"
+                                       Fill="{DynamicResource AccentPrimaryBrush}"
+                                       VerticalAlignment="Bottom"
+                                       Margin="0,0,2,0"/>
+                            <Rectangle x:Name="EqBar2"
+                                       Width="2.5"
+                                       Height="9"
+                                       RadiusX="1"
+                                       RadiusY="1"
+                                       Fill="{DynamicResource AccentPrimaryBrush}"
+                                       VerticalAlignment="Bottom"
+                                       Margin="0,0,2,0"/>
+                            <Rectangle x:Name="EqBar3"
+                                       Width="2.5"
+                                       Height="6"
+                                       RadiusX="1"
+                                       RadiusY="1"
+                                       Fill="{DynamicResource AccentPrimaryBrush}"
+                                       VerticalAlignment="Bottom"
+                                       Margin="0,0,2,0"/>
+                            <Rectangle x:Name="EqBar4"
+                                       Width="2.5"
+                                       Height="11"
+                                       RadiusX="1"
+                                       RadiusY="1"
+                                       Fill="{DynamicResource AccentPrimaryBrush}"
+                                       VerticalAlignment="Bottom"
+                                       Margin="0,0,2,0"/>
+                            <Rectangle x:Name="EqBar5"
+                                       Width="2.5"
+                                       Height="5"
+                                       RadiusX="1"
+                                       RadiusY="1"
+                                       Fill="{DynamicResource AccentPrimaryBrush}"
+                                       VerticalAlignment="Bottom"/>
+                        </StackPanel>
+                    </Grid>
                 </StackPanel>
 
                 <!-- Right Compartment: Status LED + Expand Button -->
@@ -68,7 +139,7 @@
                             Margin="0,0,2,0">
                     <Ellipse x:Name="StatusLed"
                              Width="7"
-                            Height="7"
+                             Height="7"
                              Fill="{DynamicResource StatusSuccessBrush}"
                              Margin="0,0,8,0"
                              VerticalAlignment="Center"/>

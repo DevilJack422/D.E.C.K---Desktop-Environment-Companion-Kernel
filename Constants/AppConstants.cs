@@ -17,10 +17,15 @@ namespace DECK.Constants
 
         public static class Island
         {
-            public const double CompactWidthPx = 260.0;
-            public const double ExpandedWidthPx = 440.0;
+            public const double CompactWidthPx = 300.0;
+            public const double MusicWidthPx = 350.0;
+            public const double ExpandedWidthPx = 460.0;
             public const double HeightPx = 40.0;
             public const double TopMarginPx = 8.0;
+            public const double MarqueeStepPx = 1.1;
+            public const int AnimIntervalMs = 40;
+            public const int MarqueeStartPauseTicks= 38;
+            public const int MarqueeEndPauseTicks = 18;
             public const int NotifyExpandDurationMs = 5000;
             public const int AlertExpandDurationMs = 7500;
             public const string DefaultIdleTitle = "DECK // STANDBY";
@@ -121,6 +126,7 @@ namespace DECK.Constants
             public const int LyricsHttpTimeoutSecond = 6;
             public const double VinylDegreesPerTick = 1.8;
             public const string LyricsApiBaseUrl = "https://lrclib.net/api/get";
+            public const string LyricsSearchApiUrl = "https://lrclib.net/api/search";
             public const string LyricsUserAgent = "DECK-Companion/2.0";
             public const string LyricsNotFoundOrOfflineMessage = "Lyrics not found, please re-connect internet!";
             public const string NoMediaTitle = "NO ACTIVE MEDIA";

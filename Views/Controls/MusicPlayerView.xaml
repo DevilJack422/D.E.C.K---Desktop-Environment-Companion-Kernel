@@ -74,10 +74,10 @@
 
                 <!-- Deck Header -->
                 <Grid Grid.Row="0">
-                    <TextBlock Text="TURNTABLE // DECK-03"
+                    <TextBlock Text="TURNTABLE"
                                Style="{DynamicResource TechLabelStyle}"/>
                     <TextBlock x:Name="SourceBadgeText"
-                               Text="SMTC // IDLE"
+                               Text="IDLE"
                                Style="{DynamicResource TechLabelStyle}"
                                Foreground="{DynamicResource AccentPrimaryBrush}"
                                HorizontalAlignment="Right"/>

@@ -3,7 +3,7 @@ using DECK.Models;
 
 namespace DECK.Services
 {
-    public interface ISettingsService
+    public interface ISettingsService : IDisposable
     {
         public AppSettings CurrentSettings { get; }
         public event EventHandler<AppSettings>? SettingsChanged;

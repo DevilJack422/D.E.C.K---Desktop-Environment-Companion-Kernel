@@ -1,5 +1,6 @@
 using System.Net.Http;
 using System.Net.Http.Json;
+using System.Runtime.Serialization;
 using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
 using DECK.Constants;
@@ -15,9 +16,16 @@ namespace DECK.Services
         );
 
         private readonly HttpClient _httpClient;
+
         private static readonly Regex LrcLineRegex = new(
             @"\[(?<min>\d{1,3}):(?<sec>\d{2})(?:[\.:](?<frac>\d{1,3}))?\](?<text>.*)",
             RegexOptions.Compiled);
+        private static readonly Regex NoiseTagRegex = new(
+            @"(\(|\[)[^)\]]*\b(official|music\s*video|lyric\s*video|lyrics|mv|audio|visualizer|hd|4k|hq|vietsub|remastered|remaster|live)\b[^)\]]*(\)|\])",
+            RegexOptions.IgnoreCase | RegexOptions.Compiled);
+        private static readonly Regex TrailingNoiseRegex = new(
+            @"\s*-\s*(topic|remastered(\s+\d{4})?|official)\b.*$",
+            RegexOptions.IgnoreCase | RegexOptions.Compiled);
         private static readonly LyricsResult NotFound = new(
             Found: false,
             IsSynced: false,
@@ -57,13 +65,27 @@ namespace DECK.Services
 
             try
             {
-                string url = BuildRequestUrl(cleanTitle, cleanArtist);
-                using var response = await _httpClient.GetAsync(url, cancellationToken);
-                if (!response.IsSuccessStatusCode)
-                    return NotFound;
+                LyricsResult result = await TryGetExactAsync(cleanTitle, cleanArtist, cancellationToken);
 
-                var dto = await response.Content.ReadFromJsonAsync<LrclibResponse>(cancellationToken);
-                LyricsResult result = BuildLyricsResult(dto);
+                if (!result.Found)
+                {
+                    string sanitizedTitle = SanitizeTitle(cleanTitle);
+                    string primaryArtist = SanitizeArtist(cleanArtist);
+
+                    string searchUrl = sanitizedTitle.Contains(" - ")
+                        ? $"{AppConstants.Music.LyricsSearchApiUrl}?q={Uri.EscapeDataString(sanitizedTitle)}"
+                        : $"{AppConstants.Music.LyricsSearchApiUrl}?track_name={Uri.EscapeDataString(sanitizedTitle)}&artist_name={Uri.EscapeDataString(primaryArtist)}";
+
+                    result = await TrySearchBestMatchAsync(searchUrl, cancellationToken);
+
+                    if (!result.Found && !sanitizedTitle.Contains(" - "))
+                    {
+                        string fallbackQuery = $"{sanitizedTitle} {primaryArtist}".Trim();
+                        string fallbackUrl = $"{AppConstants.Music.LyricsSearchApiUrl}?q={Uri.EscapeDataString(fallbackQuery)}";
+
+                        result = await TrySearchBestMatchAsync(fallbackUrl, cancellationToken);
+                    }
+                }
 
                 if (result.Found)
                 {
@@ -146,5 +168,51 @@ namespace DECK.Services
                 .Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
                 .Select(line => new LyricLine { TimeStamp = TimeSpan.Zero, Text = line })
                 .ToList();
+
+        private async Task<LyricsResult> TryGetExactAsync(string title, string artist, CancellationToken token)
+        {
+            string url = BuildRequestUrl(title, artist);
+            using var response = await _httpClient.GetAsync(url, token);
+            if (!response.IsSuccessStatusCode) return NotFound;
+
+            var dto = await response.Content.ReadFromJsonAsync<LrclibResponse>(token);
+            return BuildLyricsResult(dto);
+        }
+
+        private async Task<LyricsResult> TrySearchBestMatchAsync(string searchUrl, CancellationToken token)
+        {
+            using var response = await _httpClient.GetAsync(searchUrl, token);
+            if (!response.IsSuccessStatusCode) return NotFound;
+
+            var items = await response.Content.ReadFromJsonAsync<LrclibResponse[]>(token);
+            if (items is null || items.Length == 0) return NotFound;
+
+            LrclibResponse? best = items.FirstOrDefault(x => !string.IsNullOrWhiteSpace(x.SyncedLyrics)) 
+                ?? items.FirstOrDefault(x => !string.IsNullOrWhiteSpace(x.PlainLyrics));
+
+            return BuildLyricsResult(best);
+        }
+
+        private static string SanitizeTitle(string rawTitle)
+        {
+            string cleaned = NoiseTagRegex.Replace(rawTitle, string.Empty);
+            cleaned = TrailingNoiseRegex.Replace(cleaned, string.Empty);
+            return cleaned.Trim();
+        }
+
+        private static string SanitizeArtist(string rawArtist)
+        {
+            if (rawArtist == "UNKNOWN ARTIST") return string.Empty;
+            
+            string cleand = TrailingNoiseRegex.Replace(rawArtist, string.Empty);
+            if (cleand.EndsWith(" Official", StringComparison.OrdinalIgnoreCase))
+                cleand = cleand[..^9];
+
+            int commaIdx = cleand.IndexOf(',');
+            if (commaIdx > 0)
+                cleand = cleand[..commaIdx];
+
+            return cleand.Trim();
+        }
     }
 }

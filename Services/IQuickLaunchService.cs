@@ -2,7 +2,7 @@ using DECK.Models;
 
 namespace DECK.Services
 {
-    public interface IQuickLaunchService
+    public interface IQuickLaunchService : IDisposable
     {
         public event EventHandler? ItemChanged;
 

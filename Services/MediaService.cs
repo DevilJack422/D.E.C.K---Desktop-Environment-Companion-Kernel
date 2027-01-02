@@ -37,6 +37,7 @@ namespace DECK.Services
         private const string UnknowArtistFallback = "UNKNOWN ARTIST";
 
         public MediaSessionSnapShot LatestMedia { get; private set; } = CreateEmptySnapshot;
+        
         public event EventHandler<MediaSessionSnapShot>? MediaUpdated;
 
         public void Start()

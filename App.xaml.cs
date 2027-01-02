@@ -26,6 +26,8 @@ public partial class App : Application
     private DynamicIslandWindow? _islandWindow;
     private ISystemMonitorService? _monitorService;
     private IProcessInspectorService? _inspectorService;
+    private IMediaService? _mediaService;
+    private ILyricsService? _lyricsService;
 
     protected override void OnStartup(StartupEventArgs e)
     {
@@ -55,7 +57,13 @@ public partial class App : Application
         _inspectorService.SustainedOverloadDetected += OnSustainedOverloadDectected;
         _inspectorService.Start();
 
-        _controlDeckWindow = new ControlDeckWindow(_settingsService, _themeService, _quickLaunchService, _monitorService, _inspectorService);
+        _mediaService = new MediaService();
+        _mediaService.MediaUpdated += OnMediaUpdated;
+        _mediaService.Start();
+
+        _lyricsService = new LyricsService();
+
+        _controlDeckWindow = new ControlDeckWindow(_settingsService, _themeService, _quickLaunchService, _monitorService, _inspectorService, _mediaService, _lyricsService);
 
         RegisterGlobalHotkey(initialSettings.System.Hotkey);
     }
@@ -75,8 +83,15 @@ public partial class App : Application
 
         _monitorService?.Dispose();
 
-        (_settingsService as IDisposable)?.Dispose();
-        (_quickLaunchService as IDisposable)?.Dispose();
+        _settingsService?.Dispose();
+
+        _quickLaunchService?.Dispose();
+
+        if (_mediaService is not null)
+            _mediaService.MediaUpdated -= OnMediaUpdated;
+        _mediaService?.Dispose();
+        
+        _lyricsService?.Dispose();
 
         base.OnExit(e);
     }
@@ -155,6 +170,11 @@ public partial class App : Application
             $"{alert.MetricName} OVERLOAD {alert.CurrentPercent:F0}%",
             $"TOP: {alert.TopCulpritApp} ({alert.CulpritDetail})"
         ));
+    }
+
+    private void OnMediaUpdated(object? sender, MediaSessionSnapShot snap)
+    {
+        _islandWindow?.UpdateAmbientMusic(snap.HasSession && snap.IsPlaying, snap.Title, snap.Artist);
     }
 }
 

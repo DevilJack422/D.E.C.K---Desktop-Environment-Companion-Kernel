@@ -11,21 +11,27 @@ namespace DECK.Views
     {
         private readonly IThemeService _themeService;
         private readonly ISystemMonitorService _systemMonitorService;
+        private readonly IMediaService _mediaService;
 
         private bool _allowForceClose = false;
 
         public DeckModuleType ActiveModule { get; private set; } = DeckModuleType.QuickLaunch;
 
-        public ControlDeckWindow(ISettingsService settingsService, IThemeService themeService, IQuickLaunchService quickLaunchService, ISystemMonitorService systemMonitorService, IProcessInspectorService inspectorService)
+        public ControlDeckWindow(ISettingsService settingsService, IThemeService themeService, 
+            IQuickLaunchService quickLaunchService, ISystemMonitorService systemMonitorService, 
+            IProcessInspectorService inspectorService, IMediaService mediaService, ILyricsService lyricsService)
         {
             InitializeComponent();
 
             _themeService = themeService;
             _systemMonitorService = systemMonitorService;
+            _mediaService = mediaService;
 
             QuickLaunchModuleView.Initialize(quickLaunchService);
 
             SettingsModuleView.Initialize(settingsService, themeService);
+
+            MusicPlayerModuleView.Initialize(mediaService, lyricsService);
 
             ApplyOpacity(settingsService.CurrentSettings.Appearance.WindowOpacity);
 
@@ -66,6 +72,7 @@ namespace DECK.Views
             SettingsModuleView.Visibility = Visibility.Collapsed;
             StandbyModulePanel.Visibility = Visibility.Collapsed;
             SystemMonitorModuleView.Visibility = Visibility.Collapsed;
+            MusicPlayerModuleView.Visibility = Visibility.Collapsed;
 
             switch (module)
             {
@@ -81,6 +88,10 @@ namespace DECK.Views
                     SystemMonitorModuleView.Visibility = Visibility.Visible;
                     break;
 
+                case DeckModuleType.MusicPlayer:
+                    MusicPlayerModuleView.Visibility = Visibility.Visible;
+                    break;
+
                 default:
                     StandbyModulePanel.Visibility = Visibility.Visible;
                     StandbyModuleTitleText.Text = $"{module.ToString().ToUpperInvariant()} // STANDBY";
@@ -89,6 +100,7 @@ namespace DECK.Views
             }
 
             _systemMonitorService.SetFastMode(IsVisible && ActiveModule == DeckModuleType.SystemMonitor);
+            _mediaService.SetFastMode(IsVisible && ActiveModule == DeckModuleType.MusicPlayer);
         }
 
         private void OnWindowLoaded(object sender, RoutedEventArgs e)
@@ -101,7 +113,7 @@ namespace DECK.Views
             if (!_allowForceClose)
             {
                 e.Cancel = true;
-                _systemMonitorService.SetFastMode(false);
+                EnableFastMode(false);
                 Hide();
             }
         }
@@ -141,12 +153,19 @@ namespace DECK.Views
         private void OnWindowIsVisibleChanged(object sender, DependencyPropertyChangedEventArgs e)
         {
             _systemMonitorService.SetFastMode(IsVisible && ActiveModule == DeckModuleType.SystemMonitor);
+            _mediaService.SetFastMode(IsVisible && ActiveModule == DeckModuleType.MusicPlayer);
         }
 
         private void OnCloseButtonClick(object sender, RoutedEventArgs e)
         {
-            _systemMonitorService.SetFastMode(false);
+            EnableFastMode(false);
             Hide();
+        }
+
+        private void EnableFastMode(bool enable)
+        {
+            _systemMonitorService.SetFastMode(enable);
+            _mediaService.SetFastMode(enable);
         }
     }
 }

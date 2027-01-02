@@ -118,8 +118,8 @@ namespace DECK.Views.Controls
             ArtistNameText.Text = snapShot.Artist;
             PlayPauseButtonText.Text = snapShot.IsPlaying ? "❚❚" : "▶";
             SourceBadgeText.Text = snapShot.HasSession
-                ? (snapShot.IsPlaying ? "SMTC // PLAYING" : "SMTC // PAUSE")
-                : "SMTC // IDLE";
+                ? (snapShot.IsPlaying ? "PLAYING" : "PAUSE")
+                : "IDLE";
 
             // Album art on Vinyl disc
             if (snapShot.AlbumArt is not null)

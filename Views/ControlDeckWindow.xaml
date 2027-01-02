@@ -131,7 +131,6 @@
                                 <!-- Module 2: System Monitor -->
                                 <controls:SystemMonitorView x:Name="SystemMonitorModuleView"
                                                             Visibility="Collapsed"/>
-
                                 <!-- Module 3: Music Player -->
                                 <controls:MusicPlayerView x:Name="MusicPlayerModuleView"
                                                           Visibility="Collapsed"/>
